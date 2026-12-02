@@ -2,7 +2,7 @@
 
 # sementara di sini dulu, nanti dipindah ke config.py.
 MAX_DEPTH_CARPET = 4
-
+GAP_RATIO = 0.15
 
 def square_edges(x, y, s):
     a, b, c, d = (x, y), (x + s, y), (x + s, y + s), (x, y + s)
@@ -11,7 +11,8 @@ def square_edges(x, y, s):
 
 def carpet_recursive(x, y, s, depth, out):
     if depth == 0:
-        out.extend(square_edges(x, y, s))
+        g = s * GAP_RATIO
+        out.extend(square_edges(x + g, y + g, s - 2 * g))
         return
 
     sub = s / 3

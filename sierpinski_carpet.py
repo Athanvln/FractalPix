@@ -1,9 +1,8 @@
 """Generator Sierpinski Carpet. Jumlah garis: N(n) = 4 * 8^n."""
 
+from config import MAX_DEPTH_CARPET
 from transform import apply, mat_mul, scaling, translation
 
-# sementara di sini dulu, nanti dipindah ke config.py.
-MAX_DEPTH_CARPET = 4
 GAP_RATIO = 0.15
 
 # Persegi satuan (0,0)-(1,1); posisi dan ukuran sebenarnya diatur oleh matriks.

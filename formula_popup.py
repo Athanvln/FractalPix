@@ -42,6 +42,9 @@ class FormulaPopup:
                 "Cara menghitung:",
                 "Jumlah garis = 2 pangkat kedalaman, lalu dikurangi 1.",
                 "Kedalaman 0 menghasilkan 0 garis.",
+                "Rumus formal:",
+                "G(0)=0; G(d)=1+2*G(d-1)=2^d-1 untuk d>=1.",
+                "Panjang cabang: l(k)=l(0)*0.7^k; sudut: theta=+/- alpha.",
                 f"Contoh kedalaman {depth}: 2 pangkat {depth} - 1 = {count} garis.",
             ]
         if state.fractal_type == "Sierpinski Triangle":
@@ -55,6 +58,10 @@ class FormulaPopup:
                 "Cara menghitung:",
                 "Jumlah segitiga menjadi 3 kali lipat setiap tahap.",
                 "Setiap segitiga akhir punya 3 garis.",
+                "Rumus formal:",
+                "N(0)=1; N(d)=3*N(d-1)=3^d segitiga.",
+                "G(d)=3*N(d)=3^(d+1) garis.",
+                "Titik tengah: M(P,Q) = ((xP+xQ)/2, (yP+yQ)/2).",
                 f"Contoh kedalaman {depth}: {triangle_count} segitiga x 3",
                 f"= {line_count} garis.",
             ]
@@ -65,10 +72,15 @@ class FormulaPopup:
             "Cara terbentuk:",
             "Bagi satu persegi menjadi 3 x 3 petak.",
             "Hapus petak tengah; ulangi pada 8 petak sisanya.",
+            "Gambar petak diberi celah agar tiap kotak terlihat terpisah.",
             "Cara menghitung:",
             "Jumlah petak akhir = 8 pangkat kedalaman.",
             "Setiap petak punya 4 sisi, jadi garis = petak x 4.",
             "Sisi petak akhir = sisi awal dibagi 3 pangkat kedalaman.",
+            "Rumus formal:",
+            "S(0)=1; S(d)=8*S(d-1)=8^d petak.",
+            "G(d)=4*S(d)=4*8^d garis.",
+            "Ukuran sel: s(d)=s(0)/3^d; sisi gambar=0.7*s(d).",
             f"Contoh kedalaman {depth}: 8 pangkat {depth} = {square_count} petak.",
             f"Total garis: {square_count} x 4 = {line_count}.",
         ]

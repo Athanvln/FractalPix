@@ -9,6 +9,8 @@ from typing import Callable
 
 import pygame
 
+from formula_popup import FormulaPopup
+
 
 FRACTAL_TYPES = [
     "Fractal Tree",
@@ -250,6 +252,7 @@ class FractalPixUI:
         on_generate: Callable[[FractalUIState, pygame.Rect], int] | None = None,
         on_draw_canvas: Callable[[pygame.Surface, pygame.Rect, FractalUIState], None] | None = None,
         on_export_png: Callable[[pygame.Surface, FractalUIState], str | None] | None = None,
+        on_max_pattern_scale: Callable[[FractalUIState], int] | None = None,
     ) -> None:
         pygame.init()
         pygame.display.set_caption("FractalPix - Pixel-Art Fractal")
@@ -269,12 +272,21 @@ class FractalPixUI:
         self.on_generate = on_generate
         self.on_draw_canvas = on_draw_canvas
         self.on_export_png = on_export_png
+        self.on_max_pattern_scale = on_max_pattern_scale
 
         self.col_accent = (10, 145, 88)
         self.col_panel = (43, 43, 43)
         self.col_canvas_bg = (26, 26, 26)
         self.col_text = (232, 236, 234)
         self.col_muted = (135, 142, 138)
+        self.formula_popup = FormulaPopup(
+            self.font_section,
+            self.font_label,
+            self.font_small,
+            self.col_accent,
+            self.col_text,
+            self.col_muted,
+        )
 
         self.dropdown_open = False
         self.dropdown_rects: list[pygame.Rect] = []
@@ -330,6 +342,13 @@ class FractalPixUI:
             bg_color=(29, 29, 29),
             fg_color=(220, 224, 222),
             border_color=(22, 22, 22),
+        )
+        self.btn_formula = RetroButton(
+            pygame.Rect(0, 0, 1, 1),
+            "[Lihat Rumus]",
+            bg_color=(24, 34, 30),
+            fg_color=(180, 255, 215),
+            border_color=(14, 115, 72),
         )
 
         self._layout(width, height)
@@ -421,6 +440,7 @@ class FractalPixUI:
         bg_y = y + 32
         self.bg_hex_rect = pygame.Rect(self.panel_rect.right - 18 - pick_w - 6 - hex_w, bg_y, hex_w, row_h)
         self.bg_pick_btn = pygame.Rect(self.panel_rect.right - 18 - pick_w, bg_y, pick_w, row_h)
+        self.btn_formula.rect = pygame.Rect(ix, bg_y + row_h + 10, iw, 32)
 
         bot_y = self.panel_rect.bottom - 14
         sub_h = 32
@@ -439,11 +459,22 @@ class FractalPixUI:
         self.picker_close_btn = pygame.Rect(self.picker_box_rect.right - 84, self.picker_sv_rect.bottom + 12, 70, 26)
 
         self._sync_controls()
+        self.formula_popup.layout(self.width, self.height, self.state)
 
     def _sync_controls(self) -> None:
         self.angle_slider.enabled = self.state.is_branch_angle_enabled()
         self.depth_slider.set_range(0, self.state.max_depth_for_type(), self.state.recursion_depth)
         self.state.recursion_depth = self.depth_slider.value
+        max_scale = 150
+        if self.on_max_pattern_scale is not None:
+            max_scale = max(1, min(150, self.on_max_pattern_scale(self.state)))
+        old_scale = self.state.pattern_scale
+        self.scale_slider.set_range(min(50, max_scale), max_scale, old_scale)
+        self.state.pattern_scale = self.scale_slider.value
+        if self.state.pattern_scale != old_scale:
+            self.state.status_text = (
+                f"Ukuran disesuaikan ke {self.state.pattern_scale}% agar pola tidak terpotong"
+            )
 
     def _commit_hex_input(self) -> None:
         if self.editing_hex_target is None:
@@ -537,6 +568,9 @@ class FractalPixUI:
         if event.type == pygame.VIDEORESIZE:
             self.screen = pygame.display.set_mode((event.w, event.h), pygame.RESIZABLE)
             self._layout(event.w, event.h)
+            return
+
+        if self.formula_popup.handle_event(event):
             return
 
         if event.type == pygame.KEYDOWN and self.editing_hex_target is not None:
@@ -639,13 +673,20 @@ class FractalPixUI:
         if self.btn_export.handle_event(event):
             self.trigger_export_png()
             return
+        if self.btn_formula.handle_event(event):
+            self.formula_popup.layout(self.width, self.height, self.state)
+            self.formula_popup.show()
+            return
 
+        size_bound_input_dragging = self.depth_slider.dragging or self.angle_slider.dragging
         if self.depth_slider.handle_event(event):
             self.state.recursion_depth = self.depth_slider.value
         if self.scale_slider.handle_event(event):
             self.state.pattern_scale = self.scale_slider.value
         if self.angle_slider.handle_event(event):
             self.state.branch_angle = self.angle_slider.value
+        if event.type == pygame.MOUSEBUTTONUP and size_bound_input_dragging:
+            self._sync_controls()
 
     def _update_sv_from_pos(self, pos: tuple[int, int]) -> None:
         mx, my = pos
@@ -748,6 +789,7 @@ class FractalPixUI:
             is_editing=(self.editing_hex_target == "bg"),
         )
         self._draw_swatch_btn(self.bg_pick_btn, self.state.bg_color)
+        self.btn_formula.draw(self.screen, self.font_mono)
 
         self.screen.blit(
             self.font_section.render("Aksi", True, self.col_text),
@@ -893,6 +935,7 @@ class FractalPixUI:
         self._draw_left_panel()
         self._draw_right_canvas_and_status()
         self._draw_color_picker_popup()
+        self.formula_popup.draw(self.screen, self.state)
         pygame.display.flip()
 
     def run(self) -> None:

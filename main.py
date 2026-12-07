@@ -1,6 +1,8 @@
 """FractalPix - menyambungkan UI, generator pola, Bresenham, dan grid piksel."""
 
 from datetime import datetime
+from functools import lru_cache
+import math
 from pathlib import Path
 
 import pygame
@@ -13,6 +15,82 @@ from ui import FractalPixUI
 
 # Grid hasil generate terakhir, dipakai lagi saat kanvas digambar ulang.
 current_grid = None
+SAFE_MARGIN = 2
+
+
+@lru_cache(maxsize=256)
+def _tree_geometry(depth, branch_angle, cols, rows):
+    segments = tuple(
+        fractal_tree.generate(
+            depth,
+            size=1.0,
+            angle=branch_angle,
+            grid_w=cols,
+            grid_h=rows,
+        )
+    )
+    points = [point for segment in segments for point in segment]
+    if not points:
+        return segments, (cols / 2, rows / 2), 0.0, 0.0
+
+    min_x = min(point[0] for point in points)
+    max_x = max(point[0] for point in points)
+    min_y = min(point[1] for point in points)
+    max_y = max(point[1] for point in points)
+    return segments, ((min_x + max_x) / 2, (min_y + max_y) / 2), max_x - min_x, max_y - min_y
+
+
+@lru_cache(maxsize=256)
+def max_safe_pattern_scale(fractal_type, depth, branch_angle, cols, rows):
+    """Return the largest slider percentage that leaves a small grid margin."""
+    if cols <= SAFE_MARGIN * 2 or rows <= SAFE_MARGIN * 2:
+        return 1
+
+    center = (cols / 2, rows / 2)
+    if fractal_type == "Fractal Tree":
+        segments, _, width, height = _tree_geometry(depth, branch_angle, cols, rows)
+        if not segments:
+            return 150
+        available_width = cols - 1 - SAFE_MARGIN * 2
+        available_height = rows - 1 - SAFE_MARGIN * 2
+        factors = [1.5]
+        if width:
+            factors.append(available_width / width)
+        if height:
+            factors.append(available_height / height)
+        return max(1, min(150, math.floor(min(factors) * 100)))
+    else:
+        size = min(cols, rows) * 0.8
+        if fractal_type == "Sierpinski Triangle":
+            segments = sierpinski_triangle.generate(depth, size, center)
+        else:
+            segments = sierpinski_carpet.generate(depth, size, center)
+
+    if not segments:
+        return 150
+
+    bounds = (
+        SAFE_MARGIN,
+        SAFE_MARGIN,
+        cols - 1 - SAFE_MARGIN,
+        rows - 1 - SAFE_MARGIN,
+    )
+    anchor = center
+    max_factor = 1.5
+    for (x0, y0), (x1, y1) in segments:
+        for x, y in ((x0, y0), (x1, y1)):
+            dx = x - anchor[0]
+            dy = y - anchor[1]
+            if dx > 0:
+                max_factor = min(max_factor, (bounds[2] - anchor[0]) / dx)
+            elif dx < 0:
+                max_factor = min(max_factor, (anchor[0] - bounds[0]) / -dx)
+            if dy > 0:
+                max_factor = min(max_factor, (bounds[3] - anchor[1]) / dy)
+            elif dy < 0:
+                max_factor = min(max_factor, (anchor[1] - bounds[1]) / -dy)
+
+    return max(1, min(150, math.floor(max_factor * 100)))
 
 
 def build_segments(state, cols, rows):
@@ -22,8 +100,23 @@ def build_segments(state, cols, rows):
     center = (cols / 2, rows / 2)
 
     if state.fractal_type == "Fractal Tree":
-        return fractal_tree.generate(depth, size=scale, angle=state.branch_angle,
-                                     grid_w=cols, grid_h=rows)
+        segments, center, _, _ = _tree_geometry(
+            depth, state.branch_angle, cols, rows
+        )
+        target = ((cols - 1) / 2, (rows - 1) / 2)
+        return [
+            (
+                (
+                    target[0] + (x0 - center[0]) * scale,
+                    target[1] + (y0 - center[1]) * scale,
+                ),
+                (
+                    target[0] + (x1 - center[0]) * scale,
+                    target[1] + (y1 - center[1]) * scale,
+                ),
+            )
+            for (x0, y0), (x1, y1) in segments
+        ]
 
     # Triangle dan Carpet: ukuran dasar 80% dari sisi grid terpendek.
     size = min(cols, rows) * 0.8 * scale
@@ -69,5 +162,12 @@ if __name__ == "__main__":
         on_generate=on_generate,
         on_draw_canvas=on_draw_canvas,
         on_export_png=on_export_png,
+        on_max_pattern_scale=lambda state: max_safe_pattern_scale(
+            state.fractal_type,
+            state.recursion_depth,
+            state.branch_angle,
+            state.grid_cols,
+            state.grid_rows,
+        ),
     )
     app.run()

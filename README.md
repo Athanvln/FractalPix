@@ -17,8 +17,10 @@ Proyek Akhir Grafika Komputer — Kelompok 7, Fakultas Ilmu Komputer, Universita
 
 - Tiga pola fraktal: **Fractal Tree**, **Sierpinski Triangle**, **Sierpinski Carpet**
 - Pengaturan kedalaman rekursi, sudut cabang (khusus Fractal Tree), ukuran pola, dan ukuran piksel
+- Batas ukuran pola menyesuaikan fraktal dan kanvas agar gambar tidak terpotong
 - Pilihan warna pola dan warna latar
 - Tombol Generate, Reset, dan Export PNG
+- Tampilan rumus fraktal sesuai pola yang dipilih
 - Status bar berisi informasi render
 
 ## Setup
@@ -62,6 +64,7 @@ Pastikan tulisan `(.venv)` muncul di terminal sebelum menginstal library atau me
 |---|---|---|
 | `main.py` | Menjalankan aplikasi dan menggabungkan semua modul, termasuk export PNG | Atha |
 | `config.py` | Konstanta dan kesepakatan bersama | Bersama |
+| `formula_popup.py` | Menampilkan rumus fraktal yang dipilih | — |
 | `pixel_grid.py` | Grid piksel dan tampilan kanvas | Robby |
 | `bresenham.py` | Rasterisasi garis untuk semua arah | Robby |
 | `transform.py` | Translasi, rotasi, dan skala | Bima |

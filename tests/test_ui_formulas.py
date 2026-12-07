@@ -13,19 +13,21 @@ def formula_lines(fractal_type, depth):
 
 
 def test_tree_formula_shows_current_line_count():
-    assert "Sekarang d=4: 15 garis." in formula_lines("Fractal Tree", 4)
+    lines = formula_lines("Fractal Tree", 4)
+    assert "Cara terbentuk:" in lines
+    assert "Contoh kedalaman 4: 2 pangkat 4 - 1 = 15 garis." in lines
 
 
 def test_triangle_formula_shows_current_line_count():
     lines = formula_lines("Sierpinski Triangle", 4)
-    assert "Jumlah garis: T(0)=3; T(n)=3*T(n-1)=3^(n+1)." in lines
-    assert "Sekarang d=4: 243 garis." in lines
+    assert "Contoh kedalaman 4: 81 segitiga x 3" in lines
+    assert "= 243 garis." in lines
 
 
 def test_carpet_formula_shows_current_line_count():
     lines = formula_lines("Sierpinski Carpet", 2)
-    assert "Jumlah garis: C(n)=4*S(n)=4*8^n." in lines
-    assert "Sekarang d=2: 256 garis." in lines
+    assert "Jumlah petak akhir = 8 pangkat kedalaman." in lines
+    assert "Total garis: 64 x 4 = 256." in lines
 
 
 if __name__ == "__main__":

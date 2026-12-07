@@ -35,29 +35,42 @@ class FormulaPopup:
         if state.fractal_type == "Fractal Tree":
             count = 0 if depth <= 0 else 2 ** depth - 1
             return [
-                "Jumlah garis: L(n)=2^n-1 untuk n>=1; n=0 menghasilkan 0.",
-                "Setiap ruas sebelum level akhir bercabang menjadi 2.",
-                "Panjang cabang level k: l_k=l_0*0.7^k.",
-                "Sudut cabang kiri/kanan: theta=+/- sudut cabang.",
-                f"Sekarang d={depth}: {count} garis.",
+                "Cara terbentuk:",
+                "Mulai dari satu batang. Setiap batang membuat 2 cabang.",
+                "Cabang baru panjangnya 70% dari cabang sebelumnya.",
+                "Arah cabang mengikuti Sudut Cabang di panel.",
+                "Cara menghitung:",
+                "Jumlah garis = 2 pangkat kedalaman, lalu dikurangi 1.",
+                "Kedalaman 0 menghasilkan 0 garis.",
+                f"Contoh kedalaman {depth}: 2 pangkat {depth} - 1 = {count} garis.",
             ]
         if state.fractal_type == "Sierpinski Triangle":
-            count = 3 ** (depth + 1)
+            triangle_count = 3 ** depth
+            line_count = triangle_count * 3
             return [
-                "Titik tengah: M(P,Q)=((xP+xQ)/2, (yP+yQ)/2).",
-                "Tiap segitiga membentuk 3 sub-segitiga di sudut.",
-                "Jumlah garis: T(0)=3; T(n)=3*T(n-1)=3^(n+1).",
-                f"Sekarang d={depth}: {count} garis.",
+                "Cara terbentuk:",
+                "Cari titik tengah pada ketiga sisi segitiga.",
+                "Hubungkan titik tengah; tersisa 3 segitiga di sudut.",
+                "Ulangi aturan yang sama pada setiap segitiga.",
+                "Cara menghitung:",
+                "Jumlah segitiga menjadi 3 kali lipat setiap tahap.",
+                "Setiap segitiga akhir punya 3 garis.",
+                f"Contoh kedalaman {depth}: {triangle_count} segitiga x 3",
+                f"= {line_count} garis.",
             ]
 
-        count = 4 * 8 ** depth
+        square_count = 8 ** depth
+        line_count = square_count * 4
         return [
-            "Setiap persegi dibagi menjadi grid 3x3; sel tengah dihapus.",
-            "Delapan sub-persegi diteruskan ke tahap berikutnya.",
-            "Persegi level n: S(n)=8*S(n-1)=8^n.",
-            "Jumlah garis: C(n)=4*S(n)=4*8^n.",
-            "Panjang sisi level n: s_n=s_0/3^n.",
-            f"Sekarang d={depth}: {count} garis.",
+            "Cara terbentuk:",
+            "Bagi satu persegi menjadi 3 x 3 petak.",
+            "Hapus petak tengah; ulangi pada 8 petak sisanya.",
+            "Cara menghitung:",
+            "Jumlah petak akhir = 8 pangkat kedalaman.",
+            "Setiap petak punya 4 sisi, jadi garis = petak x 4.",
+            "Sisi petak akhir = sisi awal dibagi 3 pangkat kedalaman.",
+            f"Contoh kedalaman {depth}: 8 pangkat {depth} = {square_count} petak.",
+            f"Total garis: {square_count} x 4 = {line_count}.",
         ]
 
     def _wrapped_lines(self, state: FractalUIState, max_width: int) -> list[str]:

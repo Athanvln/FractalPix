@@ -1,6 +1,9 @@
+"""Generator Sierpinski Triangle. Jumlah garis: N(n) = 3 * 3^n = 3^(n+1)."""
+
 import math
 
-MAX_DEPTH_TRIANGLE = 7
+from config import MAX_DEPTH_TRIANGLE
+from transform import scale_about
 
 
 def midpoint(p, q):
@@ -9,18 +12,23 @@ def midpoint(p, q):
 def triangle_edges(a, b, c):
     return [(a, b), (b, c), (c, a)]
 
+def shrink_toward(vertex, triangle):
+    """Skala 1/2 terhadap satu titik sudut: T(V) . S(1/2) . T(-V)."""
+    return [scale_about(p, 0.5, vertex) for p in triangle]
+
 def triangle_recursive(a, b, c, depth, out):
+    """Membagi segitiga ABC secara rekursif dan menyimpan sisi-sisinya ke out."""
+    # Base case: kedalaman habis -> gambar 3 sisi segitiga ini
     if depth == 0:
         out.extend(triangle_edges(a, b, c))
         return
 
-    m_ab = midpoint(a, b)
-    m_bc = midpoint(b, c)
-    m_ca = midpoint(c, a)
-
-    triangle_recursive(a, m_ab, m_ca, depth - 1, out)   # sudut A
-    triangle_recursive(m_ab, b, m_bc, depth - 1, out)   # sudut B
-    triangle_recursive(m_ca, m_bc, c, depth - 1, out)   # sudut C
+    # Tiap sub-segitiga = segitiga ABC diskalakan 1/2 terhadap satu titik sudut.
+    # Urutan: sudut A, sudut B, sudut C. Segitiga tengah tidak dibuat -> kosong.    
+    tri = [a, b, c]
+    for vertex in tri:
+        sa, sb, sc = shrink_toward(vertex, tri)
+        triangle_recursive(sa, sb, sc, depth - 1, out)
 
 def generate(depth, size, center):
     depth = max(0, min(int(depth), MAX_DEPTH_TRIANGLE))
